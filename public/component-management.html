@@ -1,0 +1,1269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>TCET R&D PORTAL | Component Management</title>
+    <link rel="stylesheet" href="./wand-cursor.css">
+    <link href="https://db.onlinewebfonts.com/c/ca3d10781128664daddf89bf2e2d1305?family=Graphik+LCG+Regular+Regular" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #09060d;
+            --surface: rgba(62,33,76,0.48);
+            --border: rgba(214,168,79,0.25);
+            --text: #f7e8c4;
+            --muted: rgba(247,232,196,0.62);
+            --accent: #d6a84f;
+            --danger: #dc8c83;
+            --success: #b8d69a;
+            --burgundy: #4c1727;
+            --plum: #1b1022;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            background: radial-gradient(circle at 80% 10%, #3a203f 0%, transparent 32%), radial-gradient(circle at 20% 100%, #3a1b27 0%, transparent 36%), var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+        body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1; opacity: .42; background-image: radial-gradient(circle at 15% 20%, #f1d48b 0 1px, transparent 1.5px), radial-gradient(circle at 72% 24%, #d6a84f 0 1px, transparent 1.5px), radial-gradient(circle at 45% 70%, #f1d48b 0 1px, transparent 1.5px); background-size: 230px 210px, 310px 260px, 280px 240px; }
+        .bg-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -1;
+            opacity: 0.16;
+            filter: sepia(0.8) hue-rotate(292deg) saturate(1.5) brightness(0.55);
+        }
+        h1, h2, h3, h4 { font-family: 'Cinzel', 'Times New Roman', serif; font-weight: 500; letter-spacing: 0.035em; }
+
+        /* Terms and Conditions Modal */
+        .terms-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.85);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .terms-modal-content {
+            background: #050505;
+            padding: 30px;
+            border-radius: 3px;
+            max-width: 550px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            text-align: center;
+            border: 1px solid var(--accent);
+        }
+        .terms-modal-content h3 {
+            color: var(--text);
+            margin-bottom: 20px;
+            font-size: 22px;
+            border-bottom: 1px solid var(--accent);
+            display: inline-block;
+            padding-bottom: 5px;
+        }
+        .terms-modal-content .student-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--accent);
+            margin: 15px 0;
+        }
+        .terms-list {
+            text-align: left;
+            margin: 20px 0;
+            padding-left: 0;
+            list-style: none;
+        }
+        .terms-list li {
+            padding: 8px 0;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            border-bottom: 1px solid var(--border);
+        }
+        .terms-list li:before {
+            content: "✓";
+            color: var(--accent);
+            font-weight: bold;
+        }
+        .terms-modal-content button {
+            margin: 10px;
+            padding: 12px 30px;
+            font-size: 16px;
+        }
+        
+        /* Quick Toast Reminder - LONGER DURATION with animated progress bar */
+        .toast-reminder {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #050505;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 3px;
+            z-index: 2000;
+            max-width: 350px;
+            border: 1px solid var(--accent);
+            font-size: 13px;
+            overflow: hidden;
+        }
+        .toast-reminder .progress-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            height: 3px;
+            background-color: var(--accent);
+            width: 100%;
+            animation: shrinkWidth 15s linear forwards;
+        }
+        @keyframes shrinkWidth {
+            from { width: 100%; }
+            to { width: 0%; }
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(100px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes fadeOutSlow {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        /* Advanced Damage Modal */
+        .damage-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .damage-modal-content {
+            background: #050505;
+            border-radius: 3px;
+            max-width: 480px;
+            width: 90%;
+            overflow: hidden;
+            border: 1px solid var(--accent);
+            animation: modalSlideUp 0.3s ease-out;
+        }
+        @keyframes modalSlideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .damage-modal-header {
+            background: #000;
+            color: white;
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+        }
+        .damage-modal-header h3 { font-size: 20px; font-weight: 400; display: flex; align-items: center; gap: 10px; }
+        .damage-modal-body { padding: 24px; }
+        .damage-option {
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .damage-option:hover { border-color: var(--accent); background: rgba(175,221,255,0.06); }
+        .damage-option.selected { border-color: var(--accent); background: rgba(175,221,255,0.1); }
+        .damage-option-radio { width: 20px; height: 20px; border: 1px solid var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .damage-option.selected .damage-option-radio { border-color: var(--accent); }
+        .damage-option.selected .damage-option-radio:after { content: ""; width: 10px; height: 10px; background: var(--accent); border-radius: 50%; display: block; }
+        .damage-option-icon { font-size: 28px; }
+        .damage-option-text h4 { font-size: 16px; font-weight: 600; margin-bottom: 4px; }
+        .damage-option-text p { font-size: 12px; color: var(--muted); }
+        .damage-info-box { background: var(--surface); border-radius: 3px; padding: 16px; margin: 20px 0; border-left: 3px solid var(--accent); }
+        .damage-info-box p { font-size: 13px; margin-bottom: 6px; }
+        .damage-modal-buttons { display: flex; gap: 12px; margin-top: 20px; }
+        .damage-modal-buttons button { flex: 1; padding: 12px; border-radius: 3px; font-weight: 600; font-size: 14px; }
+
+        .top-bar { background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); color: var(--muted); padding: 8px 0; font-size: 11px; text-align: center; border-bottom: 1px solid var(--border); letter-spacing: 0.04em; }
+        .main-header { background: linear-gradient(90deg, rgba(27,16,34,0.94), rgba(76,23,39,0.78)); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); }
+        .header-container { max-width: 1200px; margin: 0 auto; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+        .logo-area { display: flex; align-items: center; gap: 12px; text-decoration: none; color: inherit; }
+        .logo-img { width: 36px; height: 36px; background: var(--accent); border-radius: 3px; display: flex; align-items: center; justify-content: center; color: #000; font-weight: 600; font-size: 16px; font-family: 'Graphik LCG Regular Regular', 'Manrope', sans-serif; }
+        .logo-text h1 { font-size: 18px; color: var(--text); font-weight: 400; }
+        .logo-text p { font-size: 10px; color: var(--muted); }
+
+        .nav-menu { background: rgba(27,16,34,0.82); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); position: relative; z-index: 999; }
+        .nav-container { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .nav-links { list-style: none; display: flex; gap: 28px; flex-wrap: wrap; }
+        .nav-links li a { color: white; text-decoration: none; padding: 14px 0; display: inline-block; font-weight: 500; font-size: 13px; cursor: pointer; }
+        .nav-links li a:hover { color: var(--accent); }
+        .nav-links li a .idx { color: rgba(175,221,255,0.8); margin-right: 4px; }
+
+        .dropdown { position: relative; display: inline-block; }
+        .dropbtn { background: var(--accent); color: #000; padding: 6px 16px; font-size: 12px; font-weight: 600; border: none; border-radius: 3px; cursor: pointer; text-transform: uppercase; letter-spacing: 0.04em; }
+        .dropdown-content { display: none; position: absolute; right: 0; background-color: #050505; min-width: 180px; border: 1px solid var(--accent); z-index: 100; border-radius: 3px; }
+        .dropdown-content a { color: var(--text); padding: 10px 14px; text-decoration: none; display: block; font-size: 13px; cursor: pointer; }
+        .dropdown-content a:hover { background-color: rgba(175,221,255,0.08); color: var(--accent); }
+        .dropdown:hover .dropdown-content { display: block; }
+
+        .page-banner { background: rgba(0,0,0,0.5); backdrop-filter: blur(10px); color: white; padding: 36px 16px 28px; text-align: left; max-width: 1200px; margin: 0 auto; }
+        .page-banner h1 { font-size: 32px; margin-bottom: 8px; line-height: 1.1; }
+        .page-banner p { font-size: 13px; color: var(--muted); }
+
+        .content-wrapper { max-width: 1200px; margin: 0 auto 20px; padding: 0 16px; position: relative; z-index: 10; }
+        .main-content { background: rgba(0,0,0,0.6); backdrop-filter: blur(15px); border-radius: 8px; border: 1px solid var(--border); padding: 20px; min-height: 500px; box-shadow: 0 8px 32px rgba(0,0,0,0.3); }
+
+        .system-tabs { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+        .system-tab { padding: 8px 20px; background: transparent; border: 1px solid var(--accent); cursor: pointer; font-size: 13px; font-weight: 600; border-radius: 3px; transition: all 0.3s; color: var(--accent); }
+        .system-tab.active { background: var(--accent); color: #000; border: 1px solid var(--accent); }
+
+        .card { background: linear-gradient(145deg, rgba(76,23,39,0.46), rgba(27,16,34,0.7)); backdrop-filter: blur(12px); border-radius: 6px; padding: 16px; margin-bottom: 16px; border: 1px solid rgba(214,168,79,0.22); box-shadow: 0 12px 30px rgba(0,0,0,0.2); transition: transform 0.2s, box-shadow 0.2s; }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 20px; }
+
+        input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 3px; margin-bottom: 12px; font-size: 14px; background: #000; color: var(--text); font-family: inherit; }
+        input::placeholder, textarea::placeholder { color: var(--muted); }
+        option { background: #000; color: #fff; }
+        button { padding: 8px 16px; border: none; border-radius: 3px; cursor: pointer; font-weight: 600; transition: all 0.2s; font-size: 13px; font-family: inherit; letter-spacing: .035em; }
+        button:hover { transform: translateY(-1px); }
+        button:disabled { background: #222; cursor: not-allowed; transform: none; color: #666; }
+        
+        .btn-blue { background: var(--accent); color: #000; }
+        .btn-blue:hover:not(:disabled) { background: #c8e8ff; }
+        .btn-white { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+        .btn-white:hover:not(:disabled) { background: rgba(175,221,255,0.08); }
+        .btn-white-login { background: var(--accent); color: #000; border: 1px solid var(--accent); width: 100%; }
+        .btn-white-login:hover { background: #c8e8ff; }
+
+        .badge { padding: 4px 10px; border-radius: 3px; font-size: 11px; font-weight: 600; display: inline-block; }
+        .badge-pending { background: rgba(175,221,255,0.15); color: var(--accent); }
+        .badge-approved { background: rgba(157,255,194,0.15); color: var(--success); }
+        .badge-rejected { background: rgba(255,139,139,0.15); color: var(--danger); }
+
+        .profile-card { display: flex; align-items: center; gap: 15px; padding: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 3px; margin-bottom: 15px; flex-wrap: wrap; }
+        .profile-avatar { width: 55px; height: 55px; background: var(--accent); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 24px; color: #000; font-weight: 600; }
+        .profile-info h4 { font-size: 16px; margin-bottom: 4px; }
+        .profile-info p { font-size: 11px; color: var(--muted); }
+
+        .student-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 15px; }
+        .logout-btn-container { display: flex; justify-content: flex-end; }
+        .selected-item { display: flex; align-items: center; gap: 8px; background: #000; padding: 8px 12px; margin: 5px 0; border-radius: 3px; border: 1px solid var(--border); flex-wrap: wrap; }
+        .action-buttons { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        th { background: rgba(175,221,255,0.06); font-weight: 600; color: var(--accent); }
+        
+        .history-card { background: #000; border-left: 3px solid var(--accent); padding: 10px; margin-bottom: 8px; border-radius: 3px; }
+        .product-spec-card { background: #000; border-radius: 3px; padding: 8px; margin-top: 5px; font-size: 11px; color: var(--muted); border-left: 3px solid var(--accent); }
+        .emergency-card { background: rgba(255,139,139,0.08); border-left: 4px solid var(--danger); padding: 10px; margin-bottom: 10px; animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
+
+        .credential-box { background: rgba(175,221,255,0.08); padding: 10px; border-radius: 3px; margin-top: 12px; font-size: 11px; border-left: 3px solid var(--accent); color: var(--muted); }
+        .comp-row { border-bottom: 1px solid var(--border); padding: 10px; }
+        .component-range-widget { display:flex; align-items:center; gap:10px; min-width:285px; }
+        .component-range-widget label { color:var(--muted); font-size:11px; white-space:nowrap; }
+        .component-range-widget strong { color:var(--accent); font-size:15px; margin-left:4px; }
+        .component-range-widget input[type=range] { width:120px; margin:0; accent-color:var(--accent); }
+        .component-range-widget button { white-space:nowrap; }
+        @media (max-width:640px) { .component-range-widget { margin-top:10px; min-width:0; width:100%; flex-wrap:wrap; } .component-range-widget input[type=range] { flex:1; } }
+        .request-box { border: 1px solid var(--border); padding: 12px; margin-bottom: 10px; border-radius: 3px; }
+        .swipe-request { position:relative; overflow:hidden; touch-action:pan-y; transition:transform .25s ease, opacity .25s ease; cursor:grab; }
+        .swipe-request::before, .swipe-request::after { position:absolute; top:0; bottom:0; width:88px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px; pointer-events:none; }
+        .swipe-request::before { content:'REJECT'; left:0; color:var(--danger); background:rgba(255,139,139,.12); }
+        .swipe-request::after { content:'APPROVE'; right:0; color:var(--success); background:rgba(157,255,194,.12); }
+        .swipe-request-content { position:relative; z-index:1; padding:2px 74px 2px 74px; text-align:center; }
+        .swipe-request-content strong { display:block; margin-bottom:4px; }
+        .swipe-hint { color:var(--muted); font-size:10px; margin:8px 0 0; }
+        @media (max-width:640px) { .swipe-request-content { padding-left:54px; padding-right:54px; } }
+        .limit-notice { background: rgba(175,221,255,0.1); padding: 8px; margin-top: 10px; border-radius: 3px; font-size: 12px; color: var(--accent); }
+        .text-danger { color: var(--danger); }
+        .text-success { color: var(--success); }
+        .muted { color: var(--muted); }
+
+        footer { background: rgba(0,0,0,0.8); backdrop-filter: blur(10px); color: var(--muted); padding: 25px 16px 16px; margin-top: 40px; border-top: 1px solid var(--border); position: relative; z-index: 10; }
+        .footer-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .footer-section h4 { color: white; margin-bottom: 10px; font-size: 14px; }
+        .footer-section p { font-size: 10px; line-height: 1.6; }
+        .copyright { text-align: center; padding-top: 15px; margin-top: 15px; border-top: 1px solid var(--border); font-size: 10px; }
+        .chip { font-family: 'Manrope', sans-serif; background: var(--accent); border-radius: 3px; padding: 2px 5px; color: #000; font-size: 11px; }
+
+        @media (max-width: 640px) {
+            .header-container { flex-direction: column; text-align: center; }
+            .nav-container { flex-direction: column; }
+            .nav-links { justify-content: center; }
+            .grid-2 { grid-template-columns: 1fr; }
+            .student-header { flex-direction: column; align-items: stretch; }
+            .logout-btn-container button { width: 100%; }
+            .damage-modal-content { width: 95%; }
+            .damage-option { padding: 12px; }
+        }
+    </style>
+</head>
+<body>
+    <video class="bg-video" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260813_115057_94c3699b-0fd1-4124-bcf3-3626bb8c1f77.mp4" autoplay muted loop playsinline></video>
+    <div class="top-bar"><span>TCET // WIZARDING ARCHIVES &nbsp;|&nbsp; The Restricted Section of Research and Making</span></div>
+
+    <div class="main-header">
+        <div class="header-container">
+            <a class="logo-area" href="/">
+                <div class="logo-img">T</div>
+                <div class="logo-text">
+                    <h1>TCET // WIZARDING ARCHIVES</h1>
+                    <p>Artifacts, Mentorship, Projects | Mischief Managed</p>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <div class="nav-menu">
+        <div class="nav-container">
+            <ul class="nav-links">
+                <li><a id="navHome"><span class="idx">01.</span>HOME</a></li>
+                <li><a id="navInventory"><span class="idx">02.</span>INVENTORY</a></li>
+                <li><a id="navRnD"><span class="idx">03.</span>PROJECTS</a></li>
+                <li><a id="navContact"><span class="idx">04.</span>CONTACT</a></li>
+            </ul>
+            <div class="dropdown">
+                <button class="dropbtn">Spellbook Index</button>
+                <div class="dropdown-content">
+                    <a id="dropAbout">About the Archives</a>
+                    <a id="dropVision">Vision and Mission</a>
+                    <a id="dropProjects">Research Projects</a>
+                    <a id="dropInventory">Component Inventory</a>
+                    <a id="dropMentorship">Mentorship Program</a>
+                    <a href="/">Return to Landing</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="page-banner" id="pageBanner">
+        <h1>The Magic of Making.</h1>
+        <p>Artifact Inventory | Project Mentorship | Enchanted Requests</p>
+    </div>
+
+    <div class="content-wrapper">
+        <div class="main-content" id="app"></div>
+    </div>
+
+    <!-- Terms Modal -->
+    <div id="termsModal" class="terms-modal">
+        <div class="terms-modal-content">
+            <h3>Undertaking for Students</h3>
+            <div class="student-name" id="modalStudentName">Student Name</div>
+            <div id="modalYearText" class="muted" style="margin-bottom: 10px;"></div>
+            <ul class="terms-list" id="termsList"></ul>
+            <button id="acceptTermsBtn" class="btn-blue">I Agree</button>
+            <button id="rejectTermsBtn" class="btn-white">Disagree (Logout)</button>
+        </div>
+    </div>
+
+    <!-- Damage Modal -->
+    <div id="damageModal" class="damage-modal">
+        <div class="damage-modal-content">
+            <div class="damage-modal-header"><h3><span>⚠️</span> Report Component Damage</h3><p>Please select the cause carefully</p></div>
+            <div class="damage-modal-body">
+                <div id="damageOptionSelf" class="damage-option"><div class="damage-option-radio"></div><div class="damage-option-icon">🔧</div><div class="damage-option-text"><h4>Damaged by me (Student)</h4><p>Full product cost fine</p></div></div>
+                <div id="damageOptionCollege" class="damage-option"><div class="damage-option-radio"></div><div class="damage-option-icon">🏛️</div><div class="damage-option-text"><h4>Damaged by college / Natural wear</h4><p>No fine, admin notified</p></div></div>
+                <div id="damageInfoBox" class="damage-info-box"><p><strong>Component:</strong> <span id="damageCompName">-</span></p><p><strong>Value:</strong> ₹<span id="damageCompRate">0</span></p><p><strong>Selected:</strong> <span id="damageSelectedText" class="highlight">Not selected</span></p></div>
+                <div class="damage-modal-buttons"><button id="confirmDamageBtn" class="btn-blue" disabled>Confirm Report</button><button id="cancelDamageBtn" class="btn-white">Cancel</button></div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-container">
+            <div class="footer-section"><h4>TCET // WIZARDING ARCHIVES</h4><p>TCET Research Cell<br>Thakur Village, Kandivali East<br>Mumbai - 400101</p></div>
+            <div class="footer-section"><h4>Quick Links</h4><p>Research Projects<br>Component Inventory<br>Mentorship Program</p></div>
+            <div class="footer-section"><h4>Contact</h4><p>Email: rdcell@tcetmumbai.in<br>Phone: +91-22-28461891</p></div>
+        </div>
+        <div class="copyright"><p>Copyright 2026 TCET // WIZARDING ARCHIVES | All rights reserved</p></div>
+    </footer>
+
+    <script>
+        // ==================== DATA ====================
+        let customPasswords = JSON.parse(localStorage.getItem('customPasswords')) || {};
+
+        let components = [
+            { id: 1, name: "Arduino Uno", qty: 20, available: 20, rate: 800, specs: "Microcontroller ATmega328P, 14 Digital I/O Pins" },
+            { id: 2, name: "Raspberry Pi 4", qty: 10, available: 10, rate: 4500, specs: "4GB RAM, 1.5GHz Quad-core" },
+            { id: 3, name: "Breadboard Kit", qty: 30, available: 30, rate: 300, specs: "830 Tie-points, Self-adhesive" },
+            { id: 4, name: "Sensor Pack", qty: 15, available: 15, rate: 1500, specs: "Ultrasonic, Temperature, PIR" },
+            { id: 5, name: "Oscilloscope", qty: 5, available: 5, rate: 25000, specs: "100MHz Bandwidth" },
+            { id: 6, name: "Multimeter", qty: 10, available: 10, rate: 2000, specs: "Digital Auto-range" }
+        ];
+
+        let students = [];
+
+        // ERP ranges per department — each divided into 4 equal year-ranges:
+        //   Range 1 (1st yr) | Range 2 (2nd yr) | Range 3 (3rd yr) | Range 4 (4th yr)
+        const DEPT_RANGES = [
+            { min: 1032251000, max: 1032251500, dept: "Cybersecurity" },
+            { min: 1032252000, max: 1032252500, dept: "Computer" },
+            { min: 1032253000, max: 1032253500, dept: "IT" },
+            { min: 1032254000, max: 1032254500, dept: "Civil" },
+            { min: 1032255000, max: 1032255500, dept: "Mechanical" },
+            { min: 1032256000, max: 1032256500, dept: "ECS" },
+            { min: 1032257000, max: 1032257500, dept: "Electrical" },
+            { min: 1032258000, max: 1032258500, dept: "Electronic and Telecommunication" }
+        ];
+
+        /**
+         * Determines academic year from a numeric ERP value within a department range.
+         * The range is split equally into 4 quarters:
+         *   Range 1 -> 1st yr | Range 2 -> 2nd yr | Range 3 -> 3rd yr | Range 4 -> 4th yr
+         */
+        function getYearFromErp(num, min, max) {
+            const total = max - min + 1;
+            const quarter = Math.floor(total / 4);
+            const offset = num - min;
+            if (offset < quarter)       return '1st';
+            if (offset < quarter * 2)   return '2nd';
+            if (offset < quarter * 3)   return '3rd';
+            return '4th';
+        }
+
+        function generateStudents() {
+            for (let r of DEPT_RANGES) {
+                for (let i = r.min; i <= r.max; i++) {
+                    let erpId = "S" + i;
+                    students.push({
+                        erpId: erpId,
+                        password: customPasswords[erpId] || "pass123",
+                        name: "Student " + i,
+                        year: getYearFromErp(i, r.min, r.max),
+                        dept: r.dept,
+                        photo: "S",
+                        email: "student" + i + "@tcet.edu.in",
+                        unpaidFines: 0,
+                        academicHold: false,
+                        termsAccepted: false
+                    });
+                }
+            }
+        }
+        generateStudents();
+
+        let faculty = [
+            { id: "FAC001", password: "fac123", name: "Faculty Cybersecurity", department: "Cybersecurity" },
+            { id: "FAC002", password: "fac123", name: "Faculty Computer", department: "Computer" },
+            { id: "FAC003", password: "fac123", name: "Faculty IT", department: "IT" },
+            { id: "FAC004", password: "fac123", name: "Faculty Civil", department: "Civil" },
+            { id: "FAC005", password: "fac123", name: "Faculty Mechanical", department: "Mechanical" },
+            { id: "FAC006", password: "fac123", name: "Faculty ECS", department: "ECS" },
+            { id: "FAC007", password: "fac123", name: "Faculty Electrical", department: "Electrical" },
+            { id: "FAC008", password: "fac123", name: "Faculty ETE", department: "Electronic and Telecommunication" }
+        ];
+        faculty.forEach(f => { if(customPasswords[f.id]) f.password = customPasswords[f.id]; });
+
+        let hods = [
+            { id: "HOD_CS", password: "hod123", name: "HOD Cybersecurity", department: "Cybersecurity" },
+            { id: "HOD_COMP", password: "hod123", name: "HOD Computer", department: "Computer" },
+            { id: "HOD_IT", password: "hod123", name: "HOD IT", department: "IT" },
+            { id: "HOD_CIVIL", password: "hod123", name: "HOD Civil", department: "Civil" },
+            { id: "HOD_MECH", password: "hod123", name: "HOD Mechanical", department: "Mechanical" },
+            { id: "HOD_ECS", password: "hod123", name: "HOD ECS", department: "ECS" },
+            { id: "HOD_EE", password: "hod123", name: "HOD Electrical", department: "Electrical" },
+            { id: "HOD_ETE", password: "hod123", name: "HOD ETE", department: "Electronic and Telecommunication" }
+        ];
+        hods.forEach(h => { if(customPasswords[h.id]) h.password = customPasswords[h.id]; });
+
+        let pendingDamage = null;
+        let selectedDamageOption = null;
+        let emergencyNotifications = [];
+        let pendingStudentForTerms = null;
+        
+        let facultyActionHistory = [];
+        let hodActionHistory = [];
+
+        // Borrowing Rules: Max 2 products for normal quick checkout, projects unlimited subject to stock
+        const MAX_QUICK_ITEMS = 2;
+
+        function getMaxQuickItems() { return MAX_QUICK_ITEMS; }
+
+        function getStudentDept(erpId) {
+            let num = parseInt(String(erpId).replace(/^S/i, ''), 10);
+            for (let r of DEPT_RANGES) {
+                if (num >= r.min && num <= r.max) return r.dept;
+            }
+            return students.find(s => s.erpId === erpId)?.dept || "Unknown";
+        }
+
+        /** Returns the academic year (1st/2nd/3rd/4th) derived from an ERP ID like "S1032251063" */
+        function getStudentYear(erpId) {
+            let num = parseInt(String(erpId).replace(/^S/i, ''), 10);
+            for (let r of DEPT_RANGES) {
+                if (num >= r.min && num <= r.max) return getYearFromErp(num, r.min, r.max);
+            }
+            return students.find(s => s.erpId === erpId)?.year || 'Unknown';
+        }
+
+        function getTermsForYear(year) {
+            return [
+                `I understand the borrowing rules: Maximum ${MAX_QUICK_ITEMS} products for quick checkout, unlimited for projects (subject to stock availability).`,
+                "I will return the borrowed items within the stipulated due date.",
+                "Late returns within 5 days will incur a fine of Rs. 100 per day per item.",
+                "Late returns beyond 5 days will incur the FULL PRODUCT COST as fine.",
+                "Any damage will be charged at FULL PRODUCT COST.",
+                "Non-return of items will lead to ACADEMIC HOLD on my results."
+            ];
+        }
+
+        // ========== LONGER DURATION TERMS REMINDER (15 seconds) ==========
+        function showTermsReminder(student) {
+            const toast = document.createElement('div');
+            toast.className = 'toast-reminder';
+            toast.innerHTML = `<h4>Terms & Conditions Reminder</h4>
+                               <p style="font-size:12px; margin-top:5px;">Quick checkout: Max ${MAX_QUICK_ITEMS} items | Projects: Unlimited (subject to stock)</p>
+                               <p style="font-size:12px;">Late fine: Rs.100/day | Damage: Full cost</p>
+                               <p style="font-size:11px; margin-top:8px; color:#AFDDFF;">This reminder will auto-close in 15 seconds</p>
+                               <div class="progress-bar"></div>`;
+            document.body.appendChild(toast);
+            
+            const timeoutId = setTimeout(() => { 
+                toast.style.animation = 'fadeOutSlow 1s ease-out'; 
+                setTimeout(() => toast.remove(), 1000); 
+            }, 15000);
+            
+            toast.style.cursor = 'pointer';
+            toast.onclick = () => {
+                clearTimeout(timeoutId);
+                toast.style.animation = 'fadeOutSlow 0.5s ease-out';
+                setTimeout(() => toast.remove(), 500);
+            };
+        }
+
+        function showTermsModal(student) {
+            pendingStudentForTerms = student;
+            const modal = document.getElementById('termsModal');
+            const termsList = document.getElementById('termsList');
+            document.getElementById('modalStudentName').innerText = student.name;
+            document.getElementById('modalYearText').innerText = `${student.year} Year Student`;
+            termsList.innerHTML = getTermsForYear(student.year).map(term => `<li>${term}</li>`).join('');
+            modal.style.display = 'flex';
+        }
+
+        function hideTermsModal() {
+            document.getElementById('termsModal').style.display = 'none';
+            pendingStudentForTerms = null;
+        }
+
+
+
+        function showDamageModal(reqId, compName, compRate) {
+            pendingDamage = { reqId, compName, compRate };
+            selectedDamageOption = null;
+            document.getElementById('damageCompName').innerText = compName;
+            document.getElementById('damageCompRate').innerText = compRate;
+            document.getElementById('damageSelectedText').innerText = 'Not selected';
+            document.getElementById('confirmDamageBtn').disabled = true;
+            document.getElementById('damageOptionSelf').classList.remove('selected');
+            document.getElementById('damageOptionCollege').classList.remove('selected');
+            document.getElementById('damageModal').style.display = 'flex';
+        }
+
+        function resolveMentorName(input) {
+            let f = faculty.find(f => f.id === input.trim() || f.name === input.trim());
+            return f ? f.name : input.trim();
+        }
+
+        function getCurrentQuickCheckoutCount(studentId) {
+            return requests.filter(r => r.studentId === studentId && r.status === 'approved' && !r.returned && r.type === 'checkout').reduce((sum, r) => sum + 1, 0);
+        }
+
+        function canBorrowMoreQuickItems(student, requestedQty = 1) {
+            let currentQuickCount = getCurrentQuickCheckoutCount(student.erpId);
+            if (currentQuickCount + requestedQty > MAX_QUICK_ITEMS) {
+                alert(`Cannot borrow! You already have ${currentQuickCount} active quick checkout item(s). Maximum allowed for quick checkout is ${MAX_QUICK_ITEMS}. For projects, please use the Project Request section.`);
+                return false;
+            }
+            return true;
+        }
+
+        function canBorrowProjectItems(student, requestedItems) {
+            for (let item of requestedItems) {
+                let comp = components.find(c => c.name === item.name);
+                if (!comp || comp.available < item.quantity) {
+                    alert(`Cannot borrow! ${item.name}: Only ${comp?.available || 0} units available. Requested: ${item.quantity}`);
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        let requests = []; let reqId = 1; let currentUser = null; let currentFaculty = null; let currentHod = null; let isAdminLoggedIn = false;
+        let selectedProjectItems = [];
+
+        function syncAvailability() {
+            components.forEach(c => c.available = c.qty);
+            requests.forEach(r => {
+                if (r.status === 'approved' && !r.returned) {
+                    if (r.components) r.components.forEach(item => { let comp = components.find(c => c.name === item.name); if (comp) comp.available -= item.quantity; });
+                    else if (r.component) { let comp = components.find(c => c.name === r.component); if (comp) comp.available--; }
+                }
+            });
+        }
+
+        function applyLateFines() {
+            const now = new Date();
+            requests.forEach(r => {
+                if (r.status === 'approved' && !r.returned && r.dueDate && new Date(r.dueDate) < now) {
+                    let daysLate = Math.ceil((now - new Date(r.dueDate)) / (1000*3600*24));
+                    let comp = components.find(c => c.name === (r.component || r.components?.[0]?.name));
+                    let rate = comp ? comp.rate : 2000;
+                    r.fineApplied = daysLate >= 5 ? rate : daysLate * 100;
+                }
+            });
+            students.forEach(s => { s.unpaidFines = requests.filter(r => r.studentId === s.erpId && r.status === 'approved' && !r.returned).reduce((sum, r) => sum + (r.fineApplied || 0), 0); });
+            syncAvailability();
+        }
+
+        function autoRejectUnavailableRequests() {
+            requests.forEach(r => {
+                if (r.status === 'pending' || r.status === 'pending_faculty' || r.status === 'pending_hod') {
+                    if (r.components) {
+                        if (!r.components.every(item => components.find(c => c.name === item.name)?.available >= item.quantity)) r.status = 'rejected';
+                    } else if (r.component) {
+                        if (!(components.find(c => c.name === r.component)?.available > 0)) r.status = 'rejected';
+                    }
+                }
+            });
+            syncAvailability();
+        }
+
+        function showMsg(msg) { alert(msg); }
+
+        window.changePassword = (type) => {
+            let newPwd = prompt("Enter new password:");
+            if (!newPwd || newPwd.trim() === "") return;
+            if (type === 'student' && currentUser) {
+                currentUser.password = newPwd.trim();
+                customPasswords[currentUser.erpId] = newPwd.trim();
+                localStorage.setItem('customPasswords', JSON.stringify(customPasswords));
+                showMsg("Password updated successfully!");
+            } else if (type === 'faculty' && currentFaculty) {
+                currentFaculty.password = newPwd.trim();
+                customPasswords[currentFaculty.id] = newPwd.trim();
+                localStorage.setItem('customPasswords', JSON.stringify(customPasswords));
+                showMsg("Password updated successfully!");
+            } else if (type === 'hod' && currentHod) {
+                currentHod.password = newPwd.trim();
+                customPasswords[currentHod.id] = newPwd.trim();
+                localStorage.setItem('customPasswords', JSON.stringify(customPasswords));
+                showMsg("Password updated successfully!");
+            }
+        };
+
+        function renderRDCell() {
+            autoRejectUnavailableRequests();
+            if (isAdminLoggedIn) renderAdmin();
+            else if (currentHod) renderHod();
+            else if (currentFaculty) renderFaculty();
+            else if (currentUser) { 
+                if (!currentUser.termsAccepted) {
+                    showTermsModal(currentUser);
+                } else {
+                    renderStudent();
+                }
+            }
+            else renderLogin();
+        }
+
+        function renderLogin() {
+            document.getElementById('pageBanner').innerHTML = '<h1>LOGIN</h1><p>Portal Access / Role Selection</p>';
+            document.getElementById('app').innerHTML = `
+                <div style="max-width: 550px; margin: 0 auto;">
+                    <div class="system-tabs" style="justify-content: center;">
+                        <button id="showStudentLogin" class="system-tab active">Student Login</button>
+                        <button id="showFacultyLogin" class="system-tab">Faculty Login</button>
+                        <button id="showHodLogin" class="system-tab">HOD Login</button>
+                        <button id="showAdminLogin" class="system-tab">Admin Login</button>
+                    </div>
+                    <div id="studentLoginCard" class="card"><h3>Student Login</h3><input type="text" id="studentId" placeholder="ERP ID"><div style="position: relative; margin-bottom: 12px;"><input type="password" id="studentPwd" placeholder="Password" style="padding-right: 40px; margin-bottom: 0;"><span onclick="const i=document.getElementById('studentPwd'); if(i.type==='password'){i.type='text';this.textContent='🙈';}else{i.type='password';this.textContent='👁️';}" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer;" title="Toggle Password Visibility">👁️</span></div><button id="doStudentLogin" class="btn-white-login">Login</button></div>
+                    <div id="facultyLoginCard" class="card" style="display: none;"><h3>Faculty Login</h3><input type="text" id="facultyId" placeholder="Faculty ID or Name"><div style="position: relative; margin-bottom: 12px;"><input type="password" id="facultyPwd" placeholder="Password" style="padding-right: 40px; margin-bottom: 0;"><span onclick="const i=document.getElementById('facultyPwd'); if(i.type==='password'){i.type='text';this.textContent='🙈';}else{i.type='password';this.textContent='👁️';}" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer;" title="Toggle Password Visibility">👁️</span></div><button id="doFacultyLogin" class="btn-white-login">Login</button></div>
+                    <div id="hodLoginCard" class="card" style="display: none;"><h3>HOD Login</h3><input type="text" id="hodId" placeholder="HOD ID"><div style="position: relative; margin-bottom: 12px;"><input type="password" id="hodPwd" placeholder="Password" style="padding-right: 40px; margin-bottom: 0;"><span onclick="const i=document.getElementById('hodPwd'); if(i.type==='password'){i.type='text';this.textContent='🙈';}else{i.type='password';this.textContent='👁️';}" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer;" title="Toggle Password Visibility">👁️</span></div><button id="doHodLogin" class="btn-white-login">Login</button></div>
+                    <div id="adminLoginCard" class="card" style="display: none;"><h3>Admin Login</h3><input type="text" id="adminId" placeholder="Admin ID"><div style="position: relative; margin-bottom: 12px;"><input type="password" id="adminPwd" placeholder="Password" style="padding-right: 40px; margin-bottom: 0;"><span onclick="const i=document.getElementById('adminPwd'); if(i.type==='password'){i.type='text';this.textContent='🙈';}else{i.type='password';this.textContent='👁️';}" style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%); cursor: pointer;" title="Toggle Password Visibility">👁️</span></div><button id="doAdminLogin" class="btn-white-login">Login</button></div>
+                </div>
+            `;
+            const setLoginTab = (activeId) => {
+                ['showStudentLogin','showFacultyLogin','showHodLogin','showAdminLogin'].forEach(id => {
+                    document.getElementById(id).classList.toggle('active', id === activeId);
+                });
+            };
+            document.getElementById('showStudentLogin').onclick = () => { setLoginTab('showStudentLogin'); document.getElementById('studentLoginCard').style.display = 'block'; document.getElementById('facultyLoginCard').style.display = 'none'; document.getElementById('hodLoginCard').style.display = 'none'; document.getElementById('adminLoginCard').style.display = 'none'; };
+            document.getElementById('showFacultyLogin').onclick = () => { setLoginTab('showFacultyLogin'); document.getElementById('studentLoginCard').style.display = 'none'; document.getElementById('facultyLoginCard').style.display = 'block'; document.getElementById('hodLoginCard').style.display = 'none'; document.getElementById('adminLoginCard').style.display = 'none'; };
+            document.getElementById('showHodLogin').onclick = () => { setLoginTab('showHodLogin'); document.getElementById('studentLoginCard').style.display = 'none'; document.getElementById('facultyLoginCard').style.display = 'none'; document.getElementById('hodLoginCard').style.display = 'block'; document.getElementById('adminLoginCard').style.display = 'none'; };
+            document.getElementById('showAdminLogin').onclick = () => { setLoginTab('showAdminLogin'); document.getElementById('studentLoginCard').style.display = 'none'; document.getElementById('facultyLoginCard').style.display = 'none'; document.getElementById('hodLoginCard').style.display = 'none'; document.getElementById('adminLoginCard').style.display = 'block'; };
+            
+            document.getElementById('doStudentLogin').onclick = () => { 
+                let s = students.find(s => s.erpId === document.getElementById('studentId').value.trim() && s.password === document.getElementById('studentPwd').value); 
+                if (s) { currentUser = s; renderRDCell(); } else alert('Invalid credentials'); 
+            };
+            document.getElementById('doFacultyLogin').onclick = () => { 
+                let input = document.getElementById('facultyId').value.trim(); 
+                let pwd = document.getElementById('facultyPwd').value; 
+                let f = faculty.find(f => f.id === input || f.name === input); 
+                if (f && f.password === pwd) { currentFaculty = f; renderRDCell(); } else alert('Invalid credentials'); 
+            };
+            document.getElementById('doHodLogin').onclick = () => { 
+                let h = hods.find(h => h.id === document.getElementById('hodId').value.trim() && h.password === document.getElementById('hodPwd').value); 
+                if (h) { currentHod = h; renderRDCell(); } else alert('Invalid HOD credentials'); 
+            };
+            document.getElementById('doAdminLogin').onclick = () => { 
+                if (document.getElementById('adminId').value === 'admin' && document.getElementById('adminPwd').value === 'admin123') { 
+                    isAdminLoggedIn = true; 
+                    renderRDCell(); 
+                } else alert('Invalid admin credentials'); 
+            };
+
+            const addEnterListener = (inputId, btnId) => {
+                const el = document.getElementById(inputId);
+                if (el) {
+                    el.addEventListener('keypress', (e) => {
+                        if (e.key === 'Enter') document.getElementById(btnId).click();
+                    });
+                }
+            };
+
+            addEnterListener('studentId', 'doStudentLogin');
+            addEnterListener('studentPwd', 'doStudentLogin');
+            addEnterListener('facultyId', 'doFacultyLogin');
+            addEnterListener('facultyPwd', 'doFacultyLogin');
+            addEnterListener('hodId', 'doHodLogin');
+            addEnterListener('hodPwd', 'doHodLogin');
+            addEnterListener('adminId', 'doAdminLogin');
+            addEnterListener('adminPwd', 'doAdminLogin');
+        }
+
+        document.getElementById('acceptTermsBtn').onclick = () => { 
+            if (pendingStudentForTerms) { 
+                pendingStudentForTerms.termsAccepted = true; 
+                hideTermsModal(); 
+                renderStudent(); 
+            } 
+        };
+        document.getElementById('rejectTermsBtn').onclick = () => { 
+            hideTermsModal(); 
+            currentUser = null; 
+            renderLogin(); 
+        };
+
+        // ==================== STUDENT FUNCTIONS ====================
+        function confirmAndRequest(compName, quantity = 1) {
+            if (currentUser) showTermsReminder(currentUser);
+            if (confirm(`Confirm quick request for ${compName}? Note: Maximum ${MAX_QUICK_ITEMS} quick checkout items allowed at a time.`)) {
+                if (!canBorrowMoreQuickItems(currentUser, quantity)) return;
+                
+                let due = new Date(); due.setDate(due.getDate() + 2);
+                let studentYear = currentUser.year;
+                let studentDept = currentUser.dept;
+                
+                if (studentYear === '4th') {
+                    requests.push({ 
+                        id: reqId++, 
+                        studentId: currentUser.erpId, 
+                        component: compName, quantity,
+                        studentDept: studentDept,
+                        type: 'checkout', 
+                        status: 'pending_hod', 
+                        hodApproved: false, 
+                        dueDate: due, 
+                        fineApplied: 0 
+                    });
+                    showMsg(`Quick request sent for ${compName} to HOD for approval.`);
+                } else {
+                    requests.push({ 
+                        id: reqId++, 
+                        studentId: currentUser.erpId, 
+                        component: compName, quantity,
+                        studentDept: studentDept,
+                        type: 'checkout', 
+                        status: 'pending_admin', 
+                        dueDate: due, 
+                        fineApplied: 0 
+                    });
+                    showMsg(`Quick request sent for ${compName} to Admin for approval.`);
+                }
+                renderStudent();
+            }
+        }
+
+        let searchInputValue = "";
+
+        function updateStudentComponentsList() {
+            let myReqs = requests.filter(r => r.studentId === currentUser.erpId);
+            let can = currentUser.unpaidFines === 0;
+            let currentQuickCount = getCurrentQuickCheckoutCount(currentUser.erpId);
+            let hasReachedQuickLimit = currentQuickCount >= MAX_QUICK_ITEMS;
+            let isOnHold = currentUser.academicHold;
+            let searchTerm = searchInputValue;
+            
+            let filteredComponents = components.filter(c => !searchTerm || c.name.toLowerCase().includes(searchTerm.toLowerCase()) || c.rate.toString().includes(searchTerm) || c.specs.toLowerCase().includes(searchTerm));
+            
+            document.getElementById('compList').innerHTML = filteredComponents.map(c => `
+                <div class="comp-row">
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <div><strong>${c.name}</strong><br><span class="muted" style="font-size:11px;">Rate: Rs.${c.rate} | Available: ${c.available} / ${c.qty}</span></div>
+                        <div class="component-range-widget">
+                            <label>Quantity <strong id="rangeValue_${c.id}">1</strong></label>
+                            <input data-component-id="${c.id}" type="range" min="1" max="${Math.max(1, Math.min(c.available || 1, MAX_QUICK_ITEMS - currentQuickCount || 1))}" value="1" oninput="document.getElementById('rangeValue_${c.id}').textContent=this.value" ${(!c.available || hasReachedQuickLimit || !can || isOnHold) ? 'disabled' : ''}>
+                            <button onclick="confirmAndRequest('${c.name}', Number(this.previousElementSibling.value))" class="btn-blue" ${(!c.available || hasReachedQuickLimit || !can || isOnHold) ? 'disabled' : ''}>Quick Request</button>
+                        </div>
+                    </div>
+                    <div class="product-spec-card">${c.specs}</div>
+                </div>
+            `).join('') || '<div style="padding:20px;text-align:center;" class="muted">No components found</div>';
+            
+            if (hasReachedQuickLimit) {
+                const noticeDiv = document.createElement('div');
+                noticeDiv.className = 'limit-notice quick-limit-notice';
+                noticeDiv.innerHTML = `⚠️ You have reached the maximum limit of ${MAX_QUICK_ITEMS} quick checkout items. Please return some items or use Project Request for more components.`;
+                if (document.getElementById('compList') && !document.querySelector('.quick-limit-notice')) {
+                    document.getElementById('compList').after(noticeDiv);
+                }
+            }
+            
+            // IMPORTANT FIX: Project dropdown shows ONLY component name, no quantity displayed
+            document.getElementById('projectComp').innerHTML = '<option value="">-- Select Component --</option>' + components.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+            document.getElementById('selectedList').innerHTML = selectedProjectItems.map((item, i) => `<div class="selected-item"><span>${item.name} x${item.quantity}</span><button onclick="removeItem(${i})" class="btn-white">Remove</button></div>`).join('') || '<span>No items added</span>';
+            
+            let tableHtml = myReqs.map(r => {
+                let disp = r.components ? r.components.map(c => `${c.name}x${c.quantity}`).join(', ') : r.component;
+                let stat = r.status === 'pending_faculty' ? 'Faculty Pending' : (r.status === 'pending_hod' ? 'HOD Pending' : (r.status === 'pending_admin' ? 'Admin Pending' : r.status));
+                return `<tr><td data-label="Components">${disp}${r.damageReported ? (r.damageReason === 'college' ? ' (College Damage)' : ' (Student Damage)') : ''}</td><td data-label="Type">${r.type === 'project' ? 'Project' : 'Quick'}</td><td data-label="Status">${stat}</td><td data-label="Due">${r.dueDate ? new Date(r.dueDate).toLocaleDateString() : '-'}</td><td data-label="Fine">Rs.${r.fineApplied||0}</td></tr>`;
+            }).join('');
+            document.getElementById('reqTable').querySelector('tbody').innerHTML = tableHtml || '<tr><td colspan="5">No requests yet</td></tr>';
+        }
+
+        function renderStudent() {
+            let myReqs = requests.filter(r => r.studentId === currentUser.erpId);
+            let can = currentUser.unpaidFines === 0;
+            let currentQuickCount = getCurrentQuickCheckoutCount(currentUser.erpId);
+            let hasReachedQuickLimit = currentQuickCount >= MAX_QUICK_ITEMS;
+            let isOnHold = currentUser.academicHold;
+            
+            document.getElementById('app').innerHTML = `
+                <div class="card"><div class="student-header"><div class="profile-card" style="flex:1"><div class="profile-avatar">${currentUser.photo}</div><div class="profile-info"><h4>${currentUser.name} (${currentUser.dept})</h4><p>ERP: ${currentUser.erpId} | Year: ${currentUser.year} Year</p><p>Unpaid Fines: Rs. ${currentUser.unpaidFines}</p><p><strong>Quick Checkout Active: ${currentQuickCount}/${MAX_QUICK_ITEMS}</strong> | Projects: Unlimited (subject to stock)</p>${isOnHold ? '<p class="text-danger">Academic Hold Active</p>' : ''}</div></div><div class="logout-btn-container"><button onclick="changePassword('student')" class="btn-white" style="margin-right: 10px;">Change Password</button><button id="logoutBtn" class="btn-white">Logout</button></div></div></div>
+                <div class="grid-2"><div class="card"><h3>Quick Checkout (2 days) - Max ${MAX_QUICK_ITEMS} items</h3><input type="text" id="searchComp" placeholder="Search..." value="${searchInputValue}"><div id="compList"></div></div><div class="card"><h3>Project Request (1 month) - No limit, subject to stock</h3><select id="projectComp"></select><input type="number" id="compQty" value="1" min="1"><button id="addCompBtn" class="btn-blue">Add Component to Project</button><div id="selectedList"></div><input type="text" id="projectName" placeholder="Project Title"><input type="text" id="mentorName" placeholder="Faculty Name or ID"><textarea id="projectDesc" rows="2" placeholder="Project Description"></textarea><button id="submitProjectBtn" class="btn-blue" ${(!can || isOnHold) ? 'disabled' : ''}>Submit Project Request</button></div></div>
+                <div class="card"><h3>My Requests</h3><div><table id="reqTable"><thead><tr><th>Components</th><th>Type</th><th>Status</th><th>Due</th><th>Fine</th></tr></thead><tbody></tbody></table></div><div class="action-buttons"><button id="reportDamageBtn" class="btn-white">Report Damage</button></div></div>
+            `;
+            
+            updateStudentComponentsList();
+            
+            const searchInput = document.getElementById('searchComp');
+            if (searchInput) {
+                const newSearch = searchInput.cloneNode(true);
+                searchInput.parentNode.replaceChild(newSearch, searchInput);
+                newSearch.addEventListener('input', function(e) { searchInputValue = e.target.value; updateStudentComponentsList(); });
+            }
+            
+            document.getElementById('logoutBtn').onclick = () => { currentUser = null; renderRDCell(); };
+            document.getElementById('addCompBtn').onclick = () => {
+                let comp = document.getElementById('projectComp').value;
+                let qty = parseInt(document.getElementById('compQty').value);
+                if (!comp) return;
+                let compData = components.find(c => c.name === comp);
+                if (!compData || compData.available < qty) { showMsg(`Only ${compData?.available || 0} units available.`); return; }
+                let existing = selectedProjectItems.find(i => i.name === comp);
+                if (existing) existing.quantity += qty;
+                else selectedProjectItems.push({ name: comp, quantity: qty });
+                renderStudent();
+            };
+            document.getElementById('submitProjectBtn').onclick = () => {
+                if (selectedProjectItems.length === 0) return;
+                
+                if (!canBorrowProjectItems(currentUser, selectedProjectItems)) return;
+                
+                let proj = document.getElementById('projectName').value.trim();
+                let mentorInput = document.getElementById('mentorName').value.trim();
+                let desc = document.getElementById('projectDesc').value.trim();
+                if (!proj || !mentorInput || !desc) { showMsg('Fill all fields'); return; }
+                let mentorName = resolveMentorName(mentorInput);
+                let due = new Date(); due.setMonth(due.getMonth()+1);
+                let studentDept = currentUser.dept;
+                let studentYear = currentUser.year;
+                
+                showTermsReminder(currentUser);
+                
+                if (studentYear === '4th') {
+                    requests.push({ 
+                        id: reqId++, 
+                        studentId: currentUser.erpId, 
+                        studentDept: studentDept, 
+                        components: [...selectedProjectItems], 
+                        type: 'project', 
+                        status: 'pending_hod', 
+                        hodApproved: false, 
+                        mentorName: mentorName, 
+                        projectName: proj, 
+                        projectDesc: desc, 
+                        dueDate: due, 
+                        fineApplied: 0 
+                    });
+                    showMsg('Project submitted to HOD for approval!');
+                } else {
+                    requests.push({ 
+                        id: reqId++, 
+                        studentId: currentUser.erpId, 
+                        studentDept: studentDept, 
+                        components: [...selectedProjectItems], 
+                        type: 'project', 
+                        status: 'pending_faculty', 
+                        facultyApproved: false, 
+                        mentorName: mentorName, 
+                        projectName: proj, 
+                        projectDesc: desc, 
+                        dueDate: due, 
+                        fineApplied: 0 
+                    });
+                    showMsg('Project submitted to Faculty for approval!');
+                }
+                selectedProjectItems = [];
+                renderStudent();
+            };
+            
+            document.getElementById('reportDamageBtn').onclick = () => {
+                let active = requests.filter(r => r.studentId === currentUser.erpId && r.status === 'approved' && !r.returned);
+                if (!active.length) { showMsg('No active borrowings'); return; }
+                let comps = [];
+                active.forEach(r => { if (r.components) comps.push(...r.components.map(c => c.name)); else if (r.component) comps.push(r.component); });
+                let comp = prompt(`Active components: ${comps.join(', ')}\nEnter component name to report damage:`);
+                if (!comp) return;
+                let req = active.find(r => (r.component === comp) || (r.components?.some(c => c.name === comp)));
+                if (!req) { showMsg('Component not found'); return; }
+                let rate = components.find(c => c.name === comp)?.rate || 500;
+                showDamageModal(req.id, comp, rate);
+            };
+            
+            window.removeItem = (idx) => { selectedProjectItems.splice(idx, 1); renderStudent(); };
+            
+            const optSelf = document.getElementById('damageOptionSelf');
+            const optCollege = document.getElementById('damageOptionCollege');
+            optSelf.onclick = () => { optSelf.classList.add('selected'); optCollege.classList.remove('selected'); selectedDamageOption = 'self'; document.getElementById('damageSelectedText').innerHTML = '<span class="text-danger">Damaged by me - Full cost fine</span>'; document.getElementById('confirmDamageBtn').disabled = false; };
+            optCollege.onclick = () => { optCollege.classList.add('selected'); optSelf.classList.remove('selected'); selectedDamageOption = 'college'; document.getElementById('damageSelectedText').innerHTML = '<span class="text-success">Damaged by college - No fine</span>'; document.getElementById('confirmDamageBtn').disabled = false; };
+            
+            document.getElementById('confirmDamageBtn').onclick = () => {
+                if (pendingDamage && selectedDamageOption) {
+                    let req = requests.find(r => r.id === pendingDamage.reqId);
+                    if (req) {
+                        let fineAmount = selectedDamageOption === 'self' ? pendingDamage.compRate : 0;
+                        req.fineApplied = (req.fineApplied || 0) + fineAmount;
+                        req.damageReported = true;
+                        req.damageReason = selectedDamageOption;
+                        let student = students.find(s => s.erpId === currentUser.erpId);
+                        if (student) student.unpaidFines += fineAmount;
+                        if (selectedDamageOption === 'college') {
+                            emergencyNotifications.push({ id: Date.now(), componentName: pendingDamage.compName, studentName: currentUser.name, studentId: currentUser.erpId, timestamp: new Date() });
+                            showMsg(`Damage reported. Admin notified. No fine.`);
+                        } else {
+                            showMsg(`Damage reported. Full product cost Rs.${fineAmount} fine added.`);
+                        }
+                        document.getElementById('damageModal').style.display = 'none';
+                        pendingDamage = null;
+                        renderStudent();
+                    }
+                }
+            };
+            document.getElementById('cancelDamageBtn').onclick = () => {
+                document.getElementById('damageModal').style.display = 'none';
+                pendingDamage = null;
+            };
+        }
+
+        // ==================== FACULTY DASHBOARD ====================
+        function renderFaculty() {
+            let pendingProjects = requests.filter(r => r.type === 'project' && r.status === 'pending_faculty' && r.mentorName === currentFaculty.name);
+            let myHistory = facultyActionHistory.filter(h => h.facultyId === currentFaculty.id);
+            
+            document.getElementById('app').innerHTML = `
+                <div class="card"><div style="display:flex; justify-content:space-between;"><div><h3>Welcome, ${currentFaculty.name}</h3><p>${currentFaculty.department}</p></div><div><button onclick="changePassword('faculty')" class="btn-white" style="margin-right: 10px;">Change Password</button><button id="facultyLogoutBtn" class="btn-white">Logout</button></div></div></div>
+                <div class="grid-2">
+                    <div class="card"><h3>Pending Project Approvals (${pendingProjects.length})</h3><div id="facultyPendingList" style="max-height: 400px; overflow-y: auto;">${pendingProjects.map(r => {
+                        let s = students.find(x => x.erpId === r.studentId);
+                        let compDisplay = r.components ? r.components.map(c => `${c.name} x${c.quantity}`).join(', ') : r.component;
+                        return `<div class="request-box">
+                            <strong>${compDisplay}</strong><br>Student: ${s?.name} (${s?.year} Year)<br>Project: ${r.projectName}
+                            <div style="margin-top:10px;"><button onclick="facultyApprove(${r.id})" class="btn-blue">Approve & Forward</button> <button onclick="facultyReject(${r.id})" class="btn-white">Reject</button></div>
+                        </div>`;
+                    }).join('') || '<p style="text-align:center; padding:20px;">No pending approvals</p>'}</div></div>
+                    <div class="card"><h3>My Approval History</h3><div id="facultyHistoryList" style="max-height: 400px; overflow-y: auto;">${myHistory.length === 0 ? '<p style="text-align:center; padding:20px;">No history yet</p>' : myHistory.slice().reverse().map(h => `
+                        <div class="history-card"><strong>${h.action}</strong> - ${h.componentName}<br>Student: ${h.studentName}<br>Forwarded To: ${h.forwardedTo}<br><span style="font-size: 11px;">${new Date(h.timestamp).toLocaleString()}</span></div>
+                    `).join('')}</div></div>
+                </div>
+            `;
+            
+            document.getElementById('facultyLogoutBtn').onclick = () => { currentFaculty = null; renderRDCell(); };
+            
+            window.facultyApprove = (id) => {
+                let r = requests.find(x => x.id === id);
+                if (r) {
+                    let student = students.find(s => s.erpId === r.studentId);
+                    let studentYear = student?.year || '1st';
+                    let forwardedTo = (studentYear === '4th') ? 'HOD' : 'Admin';
+                    r.status = (studentYear === '4th') ? 'pending_hod' : 'pending_admin';
+                    facultyActionHistory.push({ 
+                        facultyId: currentFaculty.id, 
+                        facultyName: currentFaculty.name, 
+                        action: 'Approved', 
+                        componentName: r.components ? r.components.map(c => `${c.name}x${c.quantity}`).join(', ') : r.component, 
+                        studentId: r.studentId, 
+                        studentName: student?.name, 
+                        projectName: r.projectName, 
+                        forwardedTo: forwardedTo, 
+                        timestamp: new Date() 
+                    });
+                    showMsg(`Approved and forwarded to ${forwardedTo}.`);
+                    renderFaculty();
+                }
+            };
+            window.facultyReject = (id) => {
+                let r = requests.find(x => x.id === id);
+                if (r) {
+                    let student = students.find(s => s.erpId === r.studentId);
+                    facultyActionHistory.push({ 
+                        facultyId: currentFaculty.id, 
+                        facultyName: currentFaculty.name, 
+                        action: 'Rejected', 
+                        componentName: r.components ? r.components.map(c => `${c.name}x${c.quantity}`).join(', ') : r.component, 
+                        studentId: r.studentId, 
+                        studentName: student?.name, 
+                        projectName: r.projectName, 
+                        forwardedTo: 'None', 
+                        timestamp: new Date() 
+                    });
+                    r.status = 'rejected';
+                    showMsg(`Project rejected.`);
+                    renderFaculty();
+                }
+            };
+        }
+
+        // ==================== HOD DASHBOARD ====================
+        function renderHod() {
+            let pending = requests.filter(r => r.status === 'pending_hod' && r.studentDept === currentHod.department);
+            let myHistory = hodActionHistory.filter(h => h.hodId === currentHod.id);
+            
+            document.getElementById('app').innerHTML = `
+                <div class="card"><div style="display:flex; justify-content:space-between;"><div><h3>Welcome HOD, ${currentHod.name}</h3><p>Department: ${currentHod.department}</p><p>Note: 4th year student requests appear here</p></div><div><button onclick="changePassword('hod')" class="btn-white" style="margin-right: 10px;">Change Password</button><button id="hodLogoutBtn" class="btn-white">Logout</button></div></div></div>
+                <div class="grid-2">
+                    <div class="card"><h3>Pending Approvals (${pending.length})</h3><div id="hodPendingList" style="max-height: 400px; overflow-y: auto;">${pending.map(r => {
+                        let s = students.find(x => x.erpId === r.studentId);
+                        let compDisplay = r.components ? r.components.map(c => `${c.name} x${c.quantity}`).join(', ') : r.component;
+                        return `<div class="request-box">
+                            <strong>${compDisplay}</strong><br>Student: ${s?.name} (${s?.year} Year)<br>Project: ${r.projectName}${r.mentorName ? `<br>Faculty Mentor: ${r.mentorName}` : ''}
+                            <div style="margin-top:10px;"><button onclick="hodApprove(${r.id})" class="btn-blue">Forward to Admin</button> <button onclick="hodReject(${r.id})" class="btn-white">Reject</button></div>
+                        </div>`;
+                    }).join('') || '<p style="text-align:center; padding:20px;">No pending requests</p>'}</div></div>
+                    <div class="card"><h3>My Approval / Rejection History</h3><div id="hodHistoryList" style="max-height: 400px; overflow-y: auto;">${myHistory.length === 0 ? '<p style="text-align:center; padding:20px;">No history yet</p>' : myHistory.slice().reverse().map(h => `
+                        <div class="history-card"><strong>${h.action.toUpperCase()}</strong> - ${h.componentName}<br>Student: ${h.studentName}<br>Project: ${h.projectName}<br>Reason: ${h.reason || 'N/A'}<br><span style="font-size: 11px;">${new Date(h.timestamp).toLocaleString()}</span></div>
+                    `).join('')}</div></div>
+                </div>
+            `;
+            
+            document.getElementById('hodLogoutBtn').onclick = () => { currentHod = null; renderRDCell(); };
+            
+            window.hodApprove = (id) => {
+                let r = requests.find(x => x.id === id);
+                if (r) {
+                    let student = students.find(s => s.erpId === r.studentId);
+                    hodActionHistory.push({ 
+                        hodId: currentHod.id, 
+                        hodName: currentHod.name, 
+                        action: 'approved', 
+                        componentName: r.components ? r.components.map(c => `${c.name}x${c.quantity}`).join(', ') : r.component, 
+                        studentId: r.studentId, 
+                        studentName: student?.name, 
+                        projectName: r.projectName, 
+                        timestamp: new Date(), 
+                        reason: null 
+                    });
+                    r.status = 'pending_admin';
+                    r.hodApproved = true;
+                    showMsg(`Forwarded to Admin.`);
+                    renderHod();
+                }
+            };
+            window.hodReject = (id) => {
+                let reason = prompt("Please enter reason for rejection:");
+                if (reason === null) return;
+                let r = requests.find(x => x.id === id);
+                if (r) {
+                    let student = students.find(s => s.erpId === r.studentId);
+                    hodActionHistory.push({ 
+                        hodId: currentHod.id, 
+                        hodName: currentHod.name, 
+                        action: 'rejected', 
+                        componentName: r.components ? r.components.map(c => `${c.name}x${c.quantity}`).join(', ') : r.component, 
+                        studentId: r.studentId, 
+                        studentName: student?.name, 
+                        projectName: r.projectName, 
+                        timestamp: new Date(), 
+                        reason: reason 
+                    });
+                    r.status = 'rejected';
+                    showMsg(`Rejected.`);
+                    renderHod();
+                }
+            };
+        }
+
+        // ==================== ADMIN DASHBOARD ====================
+        function renderAdmin() {
+            let pending = requests.filter(r => r.status === 'pending_admin');
+            let active = requests.filter(r => r.status === 'approved' && !r.returned);
+            document.getElementById('app').innerHTML = `
+                <div class="card"><div style="display:flex; justify-content:space-between;"><div><h3>Admin Control Panel</h3></div><button id="adminLogoutBtn" class="btn-white">Logout</button></div></div>
+                ${emergencyNotifications.length > 0 ? `<div class="card" style="background:rgba(255,139,139,0.08); border:1px solid var(--danger);"><h3 class="text-danger">EMERGENCY - College Damaged Components</h3>${emergencyNotifications.map(n => `<div class="emergency-card"><strong>${n.componentName}</strong> - Student: ${n.studentName}<br>Reported: ${new Date(n.timestamp).toLocaleString()}<button onclick="resolveEmergency(${n.id})" class="btn-blue">Mark Resolved</button></div>`).join('')}</div>` : ''}
+                <div class="grid-2"><div class="card"><h3>Pending (${pending.length})</h3><button id="acceptAllBtn" class="btn-blue">Accept All</button><div id="pendingList"></div></div><div class="card"><h3>Manage Components</h3><div style="display:flex; gap:10px;"><input type="text" id="newComp" placeholder="Component"><input type="number" id="newQty" placeholder="Qty"><button id="addComp" class="btn-blue">Add</button></div><div id="compManage"></div></div></div>
+                <div class="grid-2"><div class="card"><h3>Active Borrowings (${active.length})</h3><div id="activeList"></div></div><div class="card"><h3>Student Management</h3><input type="text" id="searchStudent" placeholder="Search..."><div><table id="studentTable"><thead><tr><th>Name</th><th>ERP</th><th>Year</th><th>Fine</th><th>Action</th></tr></thead><tbody></tbody></table></div></div></div>
+            `;
+            
+            document.getElementById('pendingList').innerHTML = pending.map(r => {
+                let s = students.find(x => x.erpId === r.studentId);
+                let hodInfo = r.hodApproved ? ' (HOD Approved)' : '';
+                return `<div class="request-box swipe-request" data-request-id="${r.id}"><div class="swipe-request-content"><strong>${r.components?.map(c=>`${c.name}x${c.quantity}`).join(', ') || `${r.component}${r.quantity ? ` x${r.quantity}` : ''}`}</strong><br><span>Student: ${s?.name} (${s?.year} Year)${hodInfo}</span><div class="swipe-hint">Swipe left to reject · swipe right to approve</div></div></div>`;
+            }).join('') || '<p>No pending</p>';
+
+            document.querySelectorAll('.swipe-request').forEach(card => {
+                let startX = 0, currentX = 0, dragging = false;
+                card.addEventListener('pointerdown', e => { startX = e.clientX; currentX = 0; dragging = true; card.setPointerCapture(e.pointerId); card.style.transition = 'none'; });
+                card.addEventListener('pointermove', e => { if (!dragging) return; currentX = e.clientX - startX; card.style.transform = `translateX(${currentX}px) rotate(${currentX / 18}deg)`; });
+                card.addEventListener('pointerup', () => { if (!dragging) return; dragging = false; card.style.transition = 'transform .25s ease, opacity .25s ease'; const id = Number(card.dataset.requestId); if (currentX > 100) { card.style.transform = 'translateX(120%)'; card.style.opacity = '0'; setTimeout(() => adminApprove(id), 180); } else if (currentX < -100) { card.style.transform = 'translateX(-120%)'; card.style.opacity = '0'; setTimeout(() => adminReject(id), 180); } else card.style.transform = ''; });
+            });
+            
+            document.getElementById('activeList').innerHTML = active.map(r => {
+                let s = students.find(x => x.erpId === r.studentId);
+                return `<div class="request-box"><strong>${r.components?.map(c=>`${c.name}x${c.quantity}`).join(', ') || r.component}</strong> - ${s?.name}<br>Due: ${r.dueDate ? new Date(r.dueDate).toLocaleDateString() : '-'} | Fine: Rs.${r.fineApplied||0}<div><button onclick="markReturned(${r.id})" class="btn-blue">Mark as Returned</button><button onclick="applyDamageAdmin(${r.id})" class="btn-white">Damage Cost</button></div></div>`;
+            }).join('') || '<p>No active</p>';
+            
+            document.getElementById('compManage').innerHTML = components.map(c => `<div style="display:flex; justify-content:space-between; padding:8px;"><span>${c.name} (${c.available}/${c.qty})</span><button onclick="deleteComp(${c.id})" class="btn-white">Delete</button></div>`).join('');
+            
+            function renderStudentTable() {
+                let search = document.getElementById('searchStudent')?.value.toLowerCase() || '';
+                let filtered = students.filter(s => s.erpId.toLowerCase().includes(search) || s.name.toLowerCase().includes(search));
+                document.getElementById('studentTable').querySelector('tbody').innerHTML = filtered.map(s => `<tr><td data-label="Name">${s.name}</td><td data-label="ERP">${s.erpId}</td><td data-label="Year">${s.year}</td><td data-label="Fine">Rs.${s.unpaidFines}</td><td data-label="Action"><button onclick="clearFines('${s.erpId}')" ${s.unpaidFines===0?'disabled':''} class="btn-blue">Clear Fine</button><button onclick="toggleHold('${s.erpId}')" class="btn-white">Toggle Hold</button></td></tr>`).join('');
+            }
+            document.getElementById('searchStudent').oninput = renderStudentTable; renderStudentTable();
+            
+            document.getElementById('adminLogoutBtn').onclick = () => { isAdminLoggedIn = false; renderRDCell(); };
+            document.getElementById('acceptAllBtn').onclick = () => { if(confirm('Accept all?')) pending.forEach(r => adminApprove(r.id)); };
+            document.getElementById('addComp').onclick = () => { let n=document.getElementById('newComp').value.trim(); let q=parseInt(document.getElementById('newQty').value); if(n&&q){ components.push({id:components.length+1,name:n,qty:q,available:q,rate:1000,specs:"New"}); renderAdmin(); } };
+            
+            window.resolveEmergency = (id) => { emergencyNotifications = emergencyNotifications.filter(n => n.id !== id); renderAdmin(); };
+            window.adminApprove = (id) => { 
+                let r = requests.find(x => x.id === id); 
+                if (r) { 
+                    if (r.components) {
+                        let allAvailable = r.components.every(item => {
+                            let comp = components.find(c => c.name === item.name);
+                            return comp && comp.available >= item.quantity;
+                        });
+                        if (!allAvailable) { showMsg(`Cannot approve: Component(s) no longer available`); return; }
+                    } else if (r.component) {
+                        let comp = components.find(c => c.name === r.component);
+                        if (!comp || comp.available <= 0) { showMsg(`Cannot approve: Component no longer available`); return; }
+                    }
+                    r.status = 'approved'; 
+                    if(r.type === 'checkout'){ 
+                        let d = new Date(); 
+                        d.setDate(d.getDate()+2); 
+                        r.dueDate = d; 
+                    } 
+                    syncAvailability(); 
+                    autoRejectUnavailableRequests(); 
+                    showMsg('Request approved'); 
+                    renderAdmin(); 
+                } 
+            };
+            window.adminReject = (id) => { let r = requests.find(x => x.id === id); if(r){ r.status='rejected'; showMsg('Rejected'); renderAdmin(); } };
+            window.markReturned = (id) => { let r = requests.find(x => x.id === id); if(r){ r.returned=true; syncAvailability(); showMsg('Marked as returned'); renderAdmin(); } };
+            window.applyDamageAdmin = (id) => { let r = requests.find(x => x.id === id); if(r){ let rate = r.component ? components.find(c=>c.name===r.component)?.rate : 500; r.fineApplied = (r.fineApplied||0)+rate; let student = students.find(s=>s.erpId===r.studentId); if(student) student.unpaidFines += rate; showMsg(`Full product cost Rs.${rate} damage fine charged.`); renderAdmin(); } };
+            window.deleteComp = (id) => { components = components.filter(c=>c.id!==id); syncAvailability(); renderAdmin(); };
+            window.clearFines = (sid) => { let s = students.find(x=>x.erpId===sid); if(s && s.unpaidFines>0){ requests.filter(r=>r.studentId===sid && r.status==='approved' && !r.returned).forEach(r=>r.fineApplied=0); s.unpaidFines=0; showMsg(`Fines cleared for ${s.name}`); renderAdmin(); } };
+            window.toggleHold = (sid) => { let s = students.find(x=>x.erpId===sid); if(s){ s.academicHold = !s.academicHold; showMsg(`Hold: ${s.academicHold}`); renderAdmin(); } };
+        }
+
+        function showAbout() {
+            document.getElementById('pageBanner').innerHTML = '<h1>ABOUT R&D CELL</h1><p>TCET Research and Development Cell</p>';
+            document.getElementById('app').innerHTML = `
+                <div class="card" style="padding: 24px;">
+                    <h2 style="margin-bottom: 16px; color: var(--accent);">About Research & Development Cell</h2>
+                    <p style="margin-bottom: 16px; line-height: 1.6; color: var(--muted); text-align: justify;">Engineering research plays a very significant role in meeting national goals. As such Indian research needs to remain at world frontiers if it is to boost economic productivity and competitiveness, strengthen national security, improve human health, and achieve other national objectives in the next century.</p>
+                    <p style="margin-bottom: 16px; line-height: 1.6; color: var(--muted); text-align: justify;">Understanding the need for encouraging engineering graduates towards pursuing research, the TCET Research & Development Cell was setup in the year 2013. Under this Cell the technical talent of students is nurtured. It gives them a platform to check the feasibility of their ideas by developing small circuits or projects under hobby club facilities.</p>
+                    <p style="margin-bottom: 16px; line-height: 1.6; color: var(--muted); text-align: justify;">The projects developed by students are evaluated at various levels, first at the department level and then at institute level by experts from reputed academic institutes and industries for maintaining quality of work. The projects which have the potential of being converted into products are reviewed by expert entrepreneurs and industrialists.</p>
+                    <p style="line-height: 1.6; color: var(--muted); text-align: justify;">Furthermore, students are encouraged to take part in various national and international level competitions to enhance their technical competency. Innovative ideas are even considered for Intellectual Property Rights like copyrights and patents.</p>
+                </div>`;
+        }
+
+        function showVision() {
+            document.getElementById('pageBanner').innerHTML = '<h1>VISION & MISSION</h1><p>TCET Research and Development Cell</p>';
+            document.getElementById('app').innerHTML = `
+                <div class="card" style="padding: 24px;">
+                    <h2 style="margin-bottom: 12px; color: var(--accent);">Vision</h2>
+                    <p style="margin-bottom: 24px; line-height: 1.6; color: var(--muted);">TCET-R&D cell shall inculcate the R&D culture at par with internationally reputed institutes and in coherence with the scope of the programme.</p>
+                    <h2 style="margin-bottom: 12px; color: var(--accent);">Mission</h2>
+                    <p style="margin-bottom: 24px; line-height: 1.6; color: var(--muted);">TCET-R&D cell is dedicated to help advance existing knowledge and nurture new ideas by providing resources and facilities to create cutting edge products from which future research will emerge.</p>
+                    <h2 style="margin-bottom: 12px; color: var(--accent);">Objectives</h2>
+                    <ol style="margin-bottom: 16px; line-height: 1.6; color: var(--muted); padding-left: 20px;">
+                        <li style="margin-bottom: 8px;">To motivate faculty members and students for research and development activities in the area of specialized domains defined by the institute.</li>
+                        <li style="margin-bottom: 8px;">To encourage and assist faculty and students to apply for minimum one grant yearly in major domains from various government and non government funding agencies.</li>
+                        <li style="margin-bottom: 8px;">To interact with industry, government, professionals, experts from research laboratory etc. for research opportunities.</li>
+                        <li style="margin-bottom: 8px;">To incubate, projects in the institute and then promote and commercialize them to external stakeholders like industry and other institutions through yearly project exhibition and competition.</li>
+                        <li style="margin-bottom: 8px;">To conduct minimum one workshop in major domains and one industrial visit for staff and students on emerging technologies.</li>
+                        <li style="margin-bottom: 8px;">To have memorandum of understanding (MOU) with industries for research service and product development and to provide solutions to industrial problems through consultancy.</li>
+                        <li style="margin-bottom: 8px;">To register the work done by R&D cell under Intellectual Property Rights like copyrights, patents etc.</li>
+                    </ol>
+                </div>`;
+        }
+
+        function showHome() { document.getElementById('app').innerHTML = `<div class="card"><h2>Welcome to TCET // WIZARDING ARCHIVES</h2><p class="muted" style="margin-bottom: 12px; line-height: 1.5;">The archives give students and faculty a place to test remarkable ideas, craft new artifacts, and turn curious questions into working projects.</p><p><strong>Borrowing Rules:</strong> Quick Checkout: Max ${MAX_QUICK_ITEMS} items | Projects: Unlimited (subject to stock)</p></div>`; document.getElementById('pageBanner').innerHTML = '<h1>HOME</h1><p>The Magic of Making.</p>'; }
+        function showRDCell() { renderRDCell(); document.getElementById('pageBanner').innerHTML = '<h1>PROJECTS</h1><p>Research and Development Cell</p>'; }
+        function showInventory() { renderRDCell(); document.getElementById('pageBanner').innerHTML = '<h1>INVENTORY</h1><p>Component Inventory</p>'; }
+        function showContact() { document.getElementById('app').innerHTML = `<div class="card"><h2>Contact</h2><p>Email: rdcell@tcetmumbai.in</p></div>`; document.getElementById('pageBanner').innerHTML = '<h1>CONTACT</h1><p>TCET R&amp;D Cell</p>'; }
+
+        document.getElementById('navHome').onclick = showHome;
+        document.getElementById('navRnD').onclick = showRDCell;
+        document.getElementById('navInventory').onclick = showInventory;
+        document.getElementById('navContact').onclick = showContact;
+        document.getElementById('dropAbout').onclick = showAbout;
+        document.getElementById('dropVision').onclick = showVision;
+        document.getElementById('dropProjects').onclick = showRDCell;
+        document.getElementById('dropInventory').onclick = showInventory;
+        document.getElementById('dropMentorship').onclick = showRDCell;
+
+        setInterval(applyLateFines, 60000);
+        syncAvailability();
+        applyLateFines();
+        renderRDCell();
+    </script>
+<script>
+function openRequestedView() {
+  const views = { home: showHome, inventory: showInventory, rdcell: showRDCell, login: renderLogin, about: showAbout, vision: showVision };
+  const view = views[location.hash.slice(1)];
+  if (view) view();
+}
+window.addEventListener('hashchange', openRequestedView);
+openRequestedView();
+</script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #080509; overflow: hidden; color: #f7e8c4; }
+body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: .52; background-image: radial-gradient(circle at 16% 22%, #f6d78a 0 1px, transparent 1.5px), radial-gradient(circle at 76% 18%, #d9a84e 0 1px, transparent 1.5px), radial-gradient(circle at 63% 75%, #f6d78a 0 1px, transparent 1.5px), radial-gradient(circle at 38% 62%, #c48639 0 1px, transparent 1.5px); background-size: 240px 220px, 310px 280px, 280px 250px, 190px 210px; }
+.font-graphik { font-family: 'Cinzel', 'Times New Roman', serif; }
+.font-manrope { font-family: 'Cormorant Garamond', Georgia, serif; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideInLeft { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes slideInRight { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes scaleIn { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
+@keyframes drawLine { from { opacity: 0; stroke-dashoffset: 100; } to { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes gridReveal { from { opacity: 0; transform: scaleY(0); } to { opacity: 1; transform: scaleY(1); } }
+@keyframes gridRevealH { from { opacity: 0; transform: scaleX(0); } to { opacity: 1; transform: scaleX(1); } }
+.anim-fade-up { opacity: 0; animation: fadeUp 0.9s cubic-bezier(0.16,1,0.3,1) forwards; }
+.anim-fade-in { opacity: 0; animation: fadeIn 0.8s cubic-bezier(0.16,1,0.3,1) forwards; }
+.anim-slide-left { opacity: 0; animation: slideInLeft 0.8s cubic-bezier(0.16,1,0.3,1) forwards; }
+.anim-slide-right { opacity: 0; animation: slideInRight 0.8s cubic-bezier(0.16,1,0.3,1) forwards; }
+.anim-scale-in { opacity: 0; animation: scaleIn 0.7s cubic-bezier(0.16,1,0.3,1) forwards; }
+.anim-grid-v { opacity: 0; transform-origin: top; animation: gridReveal 1.2s cubic-bezier(0.16,1,0.3,1) forwards; }
+.anim-grid-h { opacity: 0; transform-origin: left; animation: gridRevealH 1.2s cubic-bezier(0.16,1,0.3,1) forwards; }
+.anim-draw-line { stroke-dasharray: 100; stroke-dashoffset: 100; animation: drawLine 1s cubic-bezier(0.16,1,0.3,1) forwards; }
+.range-input { position: absolute; inset: 0; width: 100%; height: 2rem; appearance: none; background: transparent; pointer-events: none; }
+.range-input::-webkit-slider-thumb { appearance: none; width: 1.25rem; height: 1.25rem; border-radius: 9999px; border: 4px solid #010103; background: #fefefe; pointer-events: auto; cursor: grab; }
+.range-input::-moz-range-thumb { width: 1.25rem; height: 1.25rem; border-radius: 9999px; border: 4px solid #010103; background: #fefefe; pointer-events: auto; cursor: grab; }
+
+.book-atmosphere { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(ellipse at 65% 42%, #4e3020 0%, #1c111b 42%, #080509 100%); }
+.book-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease; }
+.book-canvas canvas { display: block; width: 100%; height: 100%; }
+.is-ready .book-canvas { opacity: 1; }
+.book-vignette { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, #0907068c, transparent 52%), linear-gradient(0deg, #080604d9, transparent 27%, transparent 75%, #08060466); }
+.book-fallback { position: absolute; width: min(52vw, 650px); height: min(30vw, 330px); top: 47%; left: 50%; transform: translate(-50%, -30%) perspective(800px) rotateX(38deg) rotateZ(-5deg); display: flex; filter: drop-shadow(0 30px 30px #0009); }
+.book-fallback div { flex: 1; border: 5px solid #542b20; background: repeating-linear-gradient(0deg, transparent 0 17px, #795d3830 18px 19px), #ecdfbf; border-radius: 8px 25px 10px 8px; box-shadow: inset -16px 0 25px #63442d70, 0 8px #b1a28a, 0 13px #542b20; }
+.book-fallback div + div { transform: scaleX(-1); }
+.is-ready .book-fallback { opacity: 0; }
+.sound-toggle { position: absolute; top: 27px; right: 35px; z-index: 30; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 10px 14px; border: 1px solid #d6a84f80; border-radius: 3px; background: #160e1db8; color: #f1d48b; font: 11px 'Cormorant Garamond', Georgia, serif; font-weight: 700; letter-spacing: .1em; backdrop-filter: blur(12px); cursor: pointer; }
+.sound-toggle:hover { background: #50351dcc; }
+.sound-toggle:focus-visible { outline: 2px solid #f4dbb2; outline-offset: 4px; }
+.sound-toggle[aria-pressed="true"] span { color: #e9c47a; }
+.sound-error { position: absolute; top: 80px; right: 35px; max-width: 240px; color: #f4dbb2; font-size: 12px; }
+@media (max-width: 1023px) { .sound-toggle { top: auto; bottom: 30px; right: 35px; } .sound-error { top: auto; bottom: 78px; } }
+@media (min-width: 640px) and (max-width: 1023px) { .sound-toggle { bottom: 220px; } .sound-error { bottom: 270px; } }
+@media (max-width: 639px) { .sound-toggle { right: 20px; bottom: 20px; max-width: 170px; font-size: 10px; padding: 10px; } .book-fallback { width: 84vw; height: 52vw; } }
+@media (prefers-reduced-motion: reduce) {
+  [class*="anim-"] { animation: none !important; opacity: 1 !important; transform: none !important; }
+  .book-canvas { transition: none; }
+}

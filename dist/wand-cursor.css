@@ -1,0 +1,18 @@
+/* A native cursor stays aligned with clicks without an animation loop. */
+@media (any-hover: hover) and (any-pointer: fine) {
+  html, body, body *, body *::before, body *::after {
+    cursor: url("./wand-cursor.svg") 5 5, auto !important;
+  }
+
+  /* Keep familiar feedback for typing and unavailable controls. */
+  body input:not([type]),
+  body input:is([type="text"], [type="password"], [type="email"], [type="search"], [type="tel"], [type="url"], [type="number"]),
+  body textarea,
+  body [contenteditable="true"] {
+    cursor: text !important;
+  }
+
+  body :disabled, body [aria-disabled="true"] {
+    cursor: not-allowed !important;
+  }
+}

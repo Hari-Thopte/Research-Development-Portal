@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- The gold tip at (5, 5) is the cursor hotspot. -->
+  <path d="M5 5 28 27" fill="none" stroke="#130b08" stroke-width="5" stroke-linecap="round"/>
+  <path d="M5 5 28 27" fill="none" stroke="#d6a84f" stroke-width="3" stroke-linecap="round"/>
+  <path d="m17 17 11 10" fill="none" stroke="#73452b" stroke-width="4" stroke-linecap="round"/>
+  <path d="m18 16-2 2m5 1-2 2m5 1-2 2m5 1-2 2" fill="none" stroke="#e6bd72" stroke-width="1.2"/>
+  <path d="M5 1 6 4 9 5 6 6 5 9 4 6 1 5 4 4Z" fill="#fff0b5" stroke="#704a22" stroke-width=".7"/>
+  <path d="M12 2v4m-2-2h4M2 11v3m-1.5-1.5h3" fill="none" stroke="#f8d888" stroke-width="1"/>
+</svg>
